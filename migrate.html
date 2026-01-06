@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Users to Firebase</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; background: #f5f5f5; }
+        button { padding: 12px 24px; margin: 10px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; }
+        #uploadBtn { background: #4CAF50; color: white; }
+        #checkBtn { background: #2196F3; color: white; }
+        #clearBtn { background: #ff9800; color: white; }
+        #fixRulesBtn { background: #9c27b0; color: white; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        #output { margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 5px; min-height: 200px; font-family: monospace; background: white; max-height: 500px; overflow-y: auto; }
+        .success { color: #2ecc71; font-weight: 500; }
+        .error { color: #e74c3c; font-weight: 500; }
+        .info { color: #3498db; }
+        .warning { color: #f39c12; }
+        h2 { color: #333; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
+        .instructions { background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4CAF50; }
+        .cred-box { background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #2196F3; }
+    </style>
+</head>
+<body>
+    <h2>📤 Upload ALL Users to Firebase</h2>
+    
+    <div class="instructions">
+        <strong>⚠️ IMPORTANT: Follow these steps:</strong>
+        <ol>
+            <li>Go to <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a></li>
+            <li>Select project: <strong>unilink-app-d1042</strong></li>
+            <li>Go to <strong>Firestore Database → Rules</strong></li>
+            <li>Replace with rules below and click "Publish"</li>
+        </ol>
+    </div>
+
+    <div class="cred-box">
+        <strong>🔑 CORRECT FIRESTORE RULES:</strong><br>
+        <code>
+        rules_version = '2';<br>
+        service cloud.firestore {<br>
+        &nbsp;&nbsp;match /databases/{database}/documents {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;match /{document=**} {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow read, write: if true;<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+        &nbsp;&nbsp;}<br>
+        }
+        </code>
+    </div>
+    
+    <button id="uploadBtn" onclick="uploadUsers()">Upload ALL 52 Users to Firebase</button>
+    <button id="checkBtn" onclick="checkUsers()">Check Existing Users</button>
+    <button id="fixRulesBtn" onclick="showFirestoreRules()">Copy Firestore Rules</button>
+    <button id="clearBtn" onclick="clearOutput()">Clear Output</button>
+    
+    <div id="output">Click a button to start...</div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD0qiSLBztA-09VvcDBF8SEEa384Eb9vJU",
+            authDomain: "unilink-app-d1042.firebaseapp.com",
+            projectId: "unilink-app-d1042",
+            storageBucket: "unilink-app-d1042.firebasestorage.app",
+            messagingSenderId: "277073506615",
+            appId: "1:277073506615:web:1451b2fae8bbc6d3716ab2",
+            measurementId: "G-W4TV5G55CK"
+        };
+
+        // Initialize Firebase
+        let db;
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (firebase.apps.length === 0) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.firestore();
+                console.log('✅ Firebase initialized in migrate.html');
+            }
+        } catch (error) {
+            console.error('❌ Firebase init error in migrate.html:', error);
+        }
+
+        // COMPLETE USERS DATA - ALL 52 USERS WITH CLASS FIELD
+        const usersData = [
+  {
+    "username": "6176AC22UCS001",
+    "password": "05/06/2005",
+    "role": "student",
+    "name": "ABINANDHINI K M",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS002",
+    "password": "29/10/2004",
+    "role": "student",
+    "name": "ABINASH K",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "O+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS003",
+    "password": "23/12/2004",
+    "role": "student",
+    "name": "ABINAYASREE G",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS004",
+    "password": "30/01/2004",
+    "role": "student",
+    "name": "ABITHA R",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "O+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS005",
+    "password": "16/12/2004",
+    "role": "student",
+    "name": "AJAY KANNA A",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "A+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS006",
+    "password": "20/07/2005",
+    "role": "student",
+    "name": "AJAYKUMAR S",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS007",
+    "password": "17/09/2004",
+    "role": "student",
+    "name": "AKBAR E AZAM A",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "O+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS008",
+    "password": "23/12/2004",
+    "role": "student",
+    "name": "ANANTHA KUMAR C",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS009",
+    "password": "16/03/2005",
+    "role": "student",
+    "name": "ARUNACHALAM S",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "AB+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS010",
+    "password": "24/06/2005",
+    "role": "student",
+    "name": "ASHLY ROSE S",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS011",
+    "password": "27/02/2004",
+    "role": "student",
+    "name": "ASIWIN M",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS012",
+    "password": "24/05/2004",
+    "role": "student",
+    "name": "ASIF A",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS013",
+    "password": "17/06/2005",
+    "role": "student",
+    "name": "AYEESHA BEGUM S",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "AB+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS014",
+    "password": "26/05/2005",
+    "role": "student",
+    "name": "BALAKRISHNAN S",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS015",
+    "password": "22/05/2005",
+    "role": "student",
+    "name": "BALASUNDAR S",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS016",
+    "password": "19/06/2005",
+    "role": "student",
+    "name": "BARANIDHARAN C",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS017",
+    "password": "27/05/2005",
+    "role": "student",
+    "name": "BARATHI V",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS018",
+    "password": "22/09/2004",
+    "role": "student",
+    "name": "BHAVANA N",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS019",
+    "password": "05/03/2005",
+    "role": "student",
+    "name": "BOOMIKA N",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "O+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS020",
+    "password": "10/05/2005",
+    "role": "student",
+    "name": "CHAITHANYA V",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS021",
+    "password": "19/02/2005",
+    "role": "student",
+    "name": "CHANDRAMOULEESWARAN S",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS022",
+    "password": "20/06/2005",
+    "role": "student",
+    "name": "CHANDRU C",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS023",
+    "password": "09/04/2005",
+    "role": "student",
+    "name": "CINTHIYA G",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS024",
+    "password": "31/08/2004",
+    "role": "student",
+    "name": "DARSHAN N",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "O+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS025",
+    "password": "04/05/2005",
+    "role": "student",
+    "name": "DEEPAN PRASATH C",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS026",
+    "password": "05/05/2004",
+    "role": "student",
+    "name": "DEEPICASREE S",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS027",
+    "password": "03/12/2004",
+    "role": "student",
+    "name": "DEVASREE J",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "O+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS028",
+    "password": "16/11/2004",
+    "role": "student",
+    "name": "DHANUSH H",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS029",
+    "password": "27/06/2005",
+    "role": "student",
+    "name": "DHINAKARAN R",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS030",
+    "password": "19/06/2005",
+    "role": "student",
+    "name": "DIVIYASESH U",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS031",
+    "password": "05/11/2004",
+    "role": "student",
+    "name": "DIVYA DHARSHINI L M",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS032",
+    "password": "16/06/2004",
+    "role": "student",
+    "name": "DIVYA G",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "O+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS033",
+    "password": "10/12/2004",
+    "role": "student",
+    "name": "DIVYA PRIYA M",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS034",
+    "password": "11/02/2005",
+    "role": "student",
+    "name": "DIVYA SRI J",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS035",
+    "password": "08/02/2004",
+    "role": "student",
+    "name": "DIVYADHARSHINI V",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "AB+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS036",
+    "password": "21/05/2005",
+    "role": "student",
+    "name": "DRAVID P",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS037",
+    "password": "15/06/2004",
+    "role": "student",
+    "name": "FATHIMA ZUIRA A B",
+    "dept": "CSE",
+    "class": "IV CSE C",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS038",
+    "password": "03/02/2004",
+    "role": "student",
+    "name": "GAYATHRI P",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "A+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS039",
+    "password": "18/06/2004",
+    "role": "student",
+    "name": "GEETHA S",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS040",
+    "password": "14/12/2004",
+    "role": "student",
+    "name": "GNANA MURTHY J",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS041",
+    "password": "23/02/2004",
+    "role": "student",
+    "name": "GNANASEKAR K",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS042",
+    "password": "20/11/2004",
+    "role": "student",
+    "name": "GNANASUBASHREE S",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS043",
+    "password": "26/09/2004",
+    "role": "student",
+    "name": "GOKUL R",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS044",
+    "password": "06/03/2005",
+    "role": "student",
+    "name": "GOKUL S",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS045",
+    "password": "03/12/2004",
+    "role": "student",
+    "name": "GOKUL S",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS046",
+    "password": "02/08/2004",
+    "role": "student",
+    "name": "GOKULRAS",
+    "dept": "CSE",
+    "class": "IV CSE A",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS047",
+    "password": "31/08/2004",
+    "role": "student",
+    "name": "GOPIKA B",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS048",
+    "password": "08/10/2003",
+    "role": "student",
+    "name": "GOUTHAM E",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS049",
+    "password": "05/11/2004",
+    "role": "student",
+    "name": "GOWSICK K",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "6176AC22UCS050",
+    "password": "19/11/2004",
+    "role": "student",
+    "name": "GRISHMA S",
+    "dept": "CSE",
+    "class": "IV CSE B",
+    "year": "2022-2026",
+    "blood": "B+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  },
+  {
+    "username": "ACE",
+    "password": "22/05/1991",
+    "role": "staff",
+    "name": "JAYAKUMARI J K",
+    "dept": "CSE",
+    "class": "CSE",
+    "year": "N/A",
+    "blood": "B+",
+    "designation": "Assistant Professor",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0=",
+    "timetable": [
+      { "day": "Monday", "start": "9:00", "end": "10:00", "activity": "AI Lecture" },
+      { "day": "Tuesday", "start": "11:00", "end": "12:30", "activity": "Lab Session" },
+      { "day": "Friday", "start": "14:00", "end": "15:00", "activity": "Research Meet" }
+    ]
+  },
+  {
+    "username": "HOD001",
+    "password": "10/02/1975",
+    "role": "hod",
+    "name": "Dr. G. FATHIMA",
+    "dept": "CSE",
+    "class": "CSE",
+    "designation": "Professor & Head of Department",
+    "year": "N/A",
+    "blood": "A+",
+    "photo": "https://media.istockphoto.com/id/1495088043/vector/user-profile-icon-avatar-or-person-icon-profile-picture-portrait-symbol-default-portrait.jpg?s=612x612&w=0&k=20&c=dhV2p1JwmloBTOaGAtaA3AW1KSnjsdMt7-U_3EZElZ0="
+  }
+];
+
+        const output = document.getElementById('output');
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            output.innerHTML += `<div class="${type}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        async function uploadUsers() {
+            log('🚀 Starting user upload process...', 'info');
+            log(`📦 Uploading ${usersData.length} users to Firebase...`, 'info');
+            
+            if (!db) {
+                log('❌ Firebase Firestore not initialized. Please check your Firebase configuration.', 'error');
+                return;
+            }
+
+            try {
+                let uploaded = 0;
+                let skipped = 0;
+                let errors = 0;
+                
+                // Test Firestore connection first
+                try {
+                    await db.collection('users').limit(1).get();
+                    log('✅ Firestore connection successful', 'success');
+                } catch (testError) {
+                    log(`❌ Firestore connection failed: ${testError.message}`, 'error');
+                    log('💡 Please check Firestore security rules (click "Copy Firestore Rules" button)', 'info');
+                    return;
+                }
+                
+                for (const user of usersData) {
+                    try {
+                        // Check if user already exists
+                        const existing = await db.collection('users')
+                            .where('username', '==', user.username)
+                            .get();
+                            
+                        if (existing.empty) {
+                            await db.collection('users').add(user);
+                            log(`✅ Uploaded: ${user.name} (${user.username}) - ${user.class}`, 'success');
+                            uploaded++;
+                        } else {
+                            log(`⚠️ Skipped (already exists): ${user.name} - ${user.class}`, 'warning');
+                            skipped++;
+                        }
+                    } catch (error) {
+                        log(`❌ Error uploading ${user.name}: ${error.message}`, 'error');
+                        errors++;
+                        
+                        // If it's a permission error, stop the process
+                        if (error.code === 'permission-denied') {
+                            log('🔒 Permission denied. Please check Firestore security rules.', 'error');
+                            log('💡 Click the "Copy Firestore Rules" button for instructions', 'info');
+                            break;
+                        }
+                    }
+                    
+                    // Small delay to avoid rate limiting
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+                
+                log(`🎉 UPLOAD COMPLETED!`, 'success');
+                log(`📊 Summary: Uploaded: ${uploaded}, Skipped: ${skipped}, Errors: ${errors}`, 'info');
+                log(`💡 Total users in database: ${uploaded + skipped}`, 'info');
+                
+                if (errors > 0) {
+                    log('🔧 Some users failed to upload. Check the errors above and fix Firestore rules.', 'warning');
+                }
+                
+            } catch (error) {
+                log(`❌ Upload process failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function checkUsers() {
+            log('🔍 Checking existing users in Firebase...', 'info');
+            
+            if (!db) {
+                log('❌ Firebase Firestore not initialized.', 'error');
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection('users').get();
+                log(`📊 Total users in Firebase: ${snapshot.size}`, 'info');
+                
+                if (snapshot.size === 0) {
+                    log('No users found in database. Click "Upload ALL 52 Users" to add users.', 'warning');
+                    return;
+                }
+                
+                // Group by role
+                const roles = {};
+                snapshot.forEach(doc => {
+                    const user = doc.data();
+                    if (!roles[user.role]) {
+                        roles[user.role] = [];
+                    }
+                    roles[user.role].push(user);
+                });
+                
+                // Display by role
+                Object.keys(roles).forEach(role => {
+                    log(`👥 ${role.toUpperCase()} (${roles[role].length} users):`, 'info');
+                    roles[role].forEach(user => {
+                        log(`   👤 ${user.name} - ${user.username} - ${user.class}`, 'info');
+                    });
+                });
+                
+            } catch (error) {
+                log(`❌ Error checking users: ${error.message}`, 'error');
+                if (error.code === 'permission-denied') {
+                    log('💡 Please fix Firestore security rules first', 'info');
+                }
+            }
+        }
+
+        function showFirestoreRules() {
+            const rules = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if true;\n    }\n  }\n}`;
+
+            log('🔧 CORRECT FIRESTORE RULES:', 'info');
+            log('Follow these steps:', 'info');
+            log('1. Go to: https://console.firebase.google.com/', 'info');
+            log('2. Select project: unilink-app-d1042', 'info');
+            log('3. Go to: Firestore Database → Rules', 'info');
+            log('4. DELETE existing rules and PASTE this:', 'info');
+            log('', 'info');
+            log('COPY THE RULES BELOW:', 'warning');
+            log(rules, 'info');
+            log('', 'info');
+            log('5. Click "Publish"', 'info');
+            log('6. Come back here and upload users', 'info');
+            
+            // Copy to clipboard if possible
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(rules).then(() => {
+                    log('📋 Rules copied to clipboard!', 'success');
+                });
+            }
+        }
+
+        function clearOutput() {
+            output.innerHTML = 'Output cleared. Click a button to start...';
+        }
+
+        // Check Firebase on load
+        window.addEventListener('load', function() {
+            if (db) {
+                log('✅ Firebase is ready! You can start uploading users.', 'success');
+                log('💡 Click "Check Existing Users" to see current database status', 'info');
+            } else {
+                log('❌ Firebase is not initialized. Please check the configuration.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

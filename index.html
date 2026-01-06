@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniLink - Time Saver</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- LOGIN PAGE -->
+  <div id="loginPage" class="login-page">
+    <div class="login-box">
+      <div class="logo-container">
+        <h1>UniLink</h1>
+        <p>Time Saver</p>
+      </div>
+      <form id="loginForm">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input type="text" id="username" placeholder="Register No." required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="D.O.B (DD/MM/YYYY)" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-user-tag"></i>
+          <select id="role" required>
+            <option value="" disabled selected>Select Role</option>
+            <option value="student">Student</option>
+            <option value="staff">Staff</option>
+            <option value="hod">HOD</option>
+          </select>
+        </div>
+        <button type="submit" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> LOGIN
+        </button>
+      </form>
+      <p id="loginError" class="error">Invalid Register No. or DOB!</p>
+    </div>
+  </div>
+
+  <!-- APP PAGE -->
+  <div id="appPage" class="hidden">
+    <nav class="navbar">
+      <div class="logo">UNILINK</div>
+      <ul id="navList"></ul>
+    </nav>
+
+    <main>
+      <!-- Home -->
+      <section id="homePage" class="page">
+        <div class="welcome-section">
+          <h1 id="welcomeTitle">Welcome!</h1>
+          <p id="roleInfo">Please wait...</p>
+        </div>
+        <h2>Staff Directory</h2>
+        <div id="staffContainer" class="staff-container"></div>
+      </section>
+
+      <!-- Timetable -->
+      <section id="timetablePage" class="page hidden">
+        <h1>My Timetable</h1>
+        <div id="timetableContainer"></div>
+      </section>
+
+      <!-- Assignments -->
+      <section id="assignmentsPage" class="page hidden">
+        <h1>Assignments</h1>
+        
+        <!-- Staff View -->
+        <div id="staffAssignmentsView" class="hidden">
+          <div class="assignments-controls">
+            <button id="createAssignmentBtn" class="btn-primary">
+              <i class="fas fa-plus"></i> Create New Assignment
+            </button>
+            <div class="filter-controls">
+              <select id="classFilter">
+                <option value="">All Classes</option>
+                <option value="I CSE A">I CSE A</option>
+                <option value="I CSE B">I CSE B</option>
+                <option value="I CSE C">I CSE C</option>
+                <option value="II CSE A">II CSE A</option>
+                <option value="II CSE B">II CSE B</option>
+                <option value="II CSE C">II CSE C</option>
+                <option value="III CSE A">III CSE A</option>
+                <option value="III CSE B">III CSE B</option>
+                <option value="III CSE C">III CSE C</option>
+                <option value="IV CSE A">IV CSE A</option>
+                <option value="IV CSE B">IV CSE B</option>
+                <option value="IV CSE C">IV CSE C</option>
+              </select>
+            </div>
+          </div>
+          
+          <div id="staffAssignmentsContainer" class="assignments-container"></div>
+        </div>
+        
+        <!-- Student View -->
+        <div id="studentAssignmentsView" class="hidden">
+          <div class="assignments-info">
+            <p>View and submit your assignments here</p>
+          </div>
+          <div id="studentAssignmentsContainer" class="assignments-container"></div>
+        </div>
+      </section>
+
+      <!-- Alerts -->
+      <section id="alertPage" class="page hidden">
+        <h1>Alerts & Notifications</h1>
+        <div id="alertsContainer" class="alerts-container"></div>
+      </section>
+
+      <!-- Profile -->
+      <section id="profilePage" class="page hidden">
+        <h1>My Profile</h1>
+        <div id="profileContainer"></div>
+      </section>
+
+      <!-- Settings -->
+      <section id="settingsPage" class="page hidden">
+        <h1>Settings</h1>
+        <div class="settings-box">
+          <h2>Preferences</h2>
+          
+          <label>
+            Dark Mode
+            <span class="toggle">
+              <input type="checkbox" id="themeSwitch">
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <label>
+            Set Status: Busy
+            <span class="toggle">
+              <input type="checkbox" id="busySwitch">
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <label>
+            Meeting Mode (Prioritize Meetings)
+            <span class="toggle">
+              <input type="checkbox" id="meetingSwitch">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Admin Panel (HOD Only) -->
+      <section id="adminPage" class="page hidden">
+        <h1>Admin Panel</h1>
+        <div class="admin-controls">
+          <button onclick="adminPanel.addUser()" class="btn-primary">
+            <i class="fas fa-user-plus"></i> Add New User
+          </button>
+          <button onclick="adminPanel.exportUsers()" class="btn-secondary">
+            <i class="fas fa-download"></i> Export Users
+          </button>
+        </div>
+        <div class="users-table-container">
+          <table id="adminUsersTable" class="admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Timetable Modal -->
+  <div id="modal" class="modal">
+    <div class="modal-content compact-timetable">
+      <span id="closeBtn" class="close">&times;</span>
+      <h2 id="staffName"></h2>
+      <div id="modalTimetableContainer"></div>
+    </div>
+  </div>
+
+  <!-- Meeting Modal -->
+  <div id="meetModal" class="modal">
+    <div class="modal-content">
+      <span id="meetCloseBtn" class="close">&times;</span>
+      <h2 id="meetStaffName">Request Meeting</h2>
+      <input type="text" id="meetingPurpose" placeholder="Enter purpose of meeting" required>
+      <button id="confirmMeet">Confirm Meeting Request</button>
+    </div>
+  </div>
+
+  <!-- Edit User Modal (for Admin Panel) -->
+  <div id="editUserModal" class="modal">
+    <div class="modal-content">
+      <span id="editUserCloseBtn" class="close">&times;</span>
+      <h2>Edit User</h2>
+      <div id="editUserName" style="margin-bottom: 20px; font-weight: 600; color: var(--primary-color);"></div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Name:</label>
+        <input type="text" id="editUserNameInput" placeholder="Enter user name">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Username:</label>
+        <input type="text" id="editUserUsernameInput" placeholder="Enter username">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Role:</label>
+        <select id="editUserRoleSelect">
+          <option value="student">Student</option>
+          <option value="staff">Staff</option>
+          <option value="hod">HOD</option>
+        </select>
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Department:</label>
+        <input type="text" id="editUserDeptInput" placeholder="Enter department">
+      </div>
+      
+      <div style="display: flex; gap: 10px;">
+        <button id="saveUserChanges" class="btn-primary" style="flex: 1;">Save Changes</button>
+        <button onclick="adminPanel.closeEditModal()" class="btn-secondary" style="flex: 1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add User Modal (for Admin Panel) -->
+  <div id="addUserModal" class="modal">
+    <div class="modal-content">
+      <span id="addUserCloseBtn" class="close">&times;</span>
+      <h2>Add New User</h2>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Name:</label>
+        <input type="text" id="addUserNameInput" placeholder="Enter full name">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Username:</label>
+        <input type="text" id="addUserUsernameInput" placeholder="Enter username">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Password:</label>
+        <input type="password" id="addUserPasswordInput" placeholder="Enter password">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Role:</label>
+        <select id="addUserRoleSelect">
+          <option value="student">Student</option>
+          <option value="staff">Staff</option>
+          <option value="hod">HOD</option>
+        </select>
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Department:</label>
+        <input type="text" id="addUserDeptInput" placeholder="Enter department">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Academic Year:</label>
+        <input type="text" id="addUserYearInput" placeholder="Enter academic year">
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-primary);">Blood Group:</label>
+        <input type="text" id="addUserBloodInput" placeholder="Enter blood group">
+      </div>
+      
+      <div style="display: flex; gap: 10px;">
+        <button id="saveNewUser" class="btn-primary" style="flex: 1;">Add User</button>
+        <button onclick="adminPanel.closeAddModal()" class="btn-secondary" style="flex: 1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Edit Timetable Modal -->
+  <div id="editTimetableModal" class="modal">
+    <div class="modal-content timetable-edit-simplified">
+      <span id="editTimetableCloseBtn" class="close">&times;</span>
+      
+      <div class="timetable-edit-toolbar">
+        <h3 id="editTimetableTitle">Edit Timetable</h3>
+        <div class="toolbar-actions">
+          <button id="saveTimetableBtn" class="btn-primary">
+            <i class="fas fa-save"></i> Save
+          </button>
+          <button id="resetTimetableBtn" class="btn-secondary">
+            <i class="fas fa-undo"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="quick-edit-tools">
+        <div class="tool-button" onclick="timetableEditor.fillAllBreaks()">
+          <i class="fas fa-coffee"></i> Fill Breaks
+        </div>
+        <div class="tool-button" onclick="timetableEditor.clearAllPeriods()">
+          <i class="fas fa-broom"></i> Clear All
+        </div>
+        <div class="tool-button" onclick="timetableEditor.autoSchedule()">
+          <i class="fas fa-magic"></i> Auto Schedule
+        </div>
+        <div class="tool-button" onclick="timetableEditor.showQuickHelp()">
+          <i class="fas fa-question-circle"></i> Help
+        </div>
+        <div class="tool-button" onclick="timetableEditor.showMergeHelp()">
+          <i class="fas fa-object-group"></i> Merge Help
+        </div>
+      </div>
+
+      <div class="timetable-edit-container">
+        <div id="editTimetableContainer" class="timetable-editor"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Merge Periods Modal -->
+  <div id="mergeModal" class="modal">
+    <div class="modal-content">
+      <span id="mergeCloseBtn" class="close">&times;</span>
+      <h2>Merge Periods</h2>
+      <div class="merge-controls">
+        <div class="merge-info">
+          <p>Select adjacent periods to merge them into a single longer period.</p>
+          <div id="mergePreview" class="merge-preview"></div>
+        </div>
+        <div class="merge-options">
+          <label>Subject:</label>
+          <select id="mergeSubjectSelect">
+            <option value="">Select Subject</option>
+          </select>
+          <label>Class:</label>
+          <input type="text" id="mergeClassInput" placeholder="Enter class (e.g., III CSE B)">
+          <label>Custom Subject:</label>
+          <input type="text" id="customSubjectInput" placeholder="Or enter custom subject">
+        </div>
+        <div class="merge-actions">
+          <button id="confirmMerge" class="btn-primary">Merge Periods</button>
+          <button id="cancelMerge" class="btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Edit Popover -->
+  <div id="quickEditPopover" class="quick-edit-popover hidden">
+    <div class="popover-content">
+      <h4>Quick Edit Period</h4>
+      <select class="quick-subject-select">
+        <option value="">Select Subject</option>
+      </select>
+      <input type="text" class="quick-class-input" placeholder="Class (e.g., III CSE B)">
+      <div class="popover-actions">
+        <button class="btn-save-quick">Save</button>
+        <button class="btn-cancel-quick">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Assignment Modal -->
+  <div id="createAssignmentModal" class="modal">
+    <div class="modal-content">
+      <span id="createAssignmentCloseBtn" class="close">&times;</span>
+      <h2>Create New Assignment</h2>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Assignment Title:</label>
+        <input type="text" id="assignmentTitle" placeholder="Enter assignment title" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Description:</label>
+        <textarea id="assignmentDescription" placeholder="Enter assignment description" rows="3" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;"></textarea>
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Due Date:</label>
+        <input type="datetime-local" id="assignmentDueDate" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Select Class:</label>
+        <select id="assignmentClass" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+          <option value="I CSE A">I CSE A</option>
+          <option value="I CSE B">I CSE B</option>
+          <option value="I CSE C">I CSE C</option>
+          <option value="II CSE A">II CSE A</option>
+          <option value="II CSE B">II CSE B</option>
+          <option value="II CSE C">II CSE C</option>
+          <option value="III CSE A">III CSE A</option>
+          <option value="III CSE B">III CSE B</option>
+          <option value="III CSE C">III CSE C</option>
+          <option value="IV CSE A">IV CSE A</option>
+          <option value="IV CSE B">IV CSE B</option>
+          <option value="IV CSE C">IV CSE C</option>
+        </select>
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Upload File (PDF/DOC):</label>
+        <input type="file" id="assignmentFile" accept=".pdf,.doc,.docx" style="width: 100%; padding: 10px;">
+      </div>
+      
+      <div style="display: flex; gap: 10px;">
+        <button id="saveAssignmentBtn" class="btn-primary" style="flex: 1;">Create Assignment</button>
+        <button onclick="assignmentsSystem.closeCreateModal()" class="btn-secondary" style="flex: 1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Assignment Modal -->
+  <div id="submitAssignmentModal" class="modal">
+    <div class="modal-content">
+      <span id="submitAssignmentCloseBtn" class="close">&times;</span>
+      <h2 id="submitAssignmentTitle">Submit Assignment</h2>
+      
+      <div id="assignmentDetails" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+        <!-- Assignment details will be populated here -->
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Upload Your Submission (PDF/DOC):</label>
+        <input type="file" id="submissionFile" accept=".pdf,.doc,.docx" style="width: 100%; padding: 10px;">
+      </div>
+      
+      <div style="display: flex; gap: 10px;">
+        <button id="confirmSubmissionBtn" class="btn-primary" style="flex: 1;">Submit Assignment</button>
+        <button onclick="assignmentsSystem.closeSubmitModal()" class="btn-secondary" style="flex: 1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Submissions Modal -->
+  <div id="viewSubmissionsModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+      <span id="viewSubmissionsCloseBtn" class="close">&times;</span>
+      <h2 id="submissionsAssignmentTitle">Assignment Submissions</h2>
+      
+      <div class="submissions-actions">
+        <button id="downloadSubmittedList" class="btn-primary">
+          <i class="fas fa-download"></i> Download Submitted List
+        </button>
+        <button id="downloadNotSubmittedList" class="btn-secondary">
+          <i class="fas fa-download"></i> Download Not Submitted List
+        </button>
+      </div>
+      
+      <div id="submissionsContainer" class="submissions-container">
+        <!-- Submissions list will be populated here -->
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
